@@ -23,6 +23,7 @@ import uuid
 
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime_config.json")
 UI_HTML_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
+OG_CARD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "og-card.png")
 DATA_DIR = "/home/sprite/eggnog_gateway_data"
 DB_PATH = os.path.join(DATA_DIR, "eggnog_state.db")
 
@@ -722,9 +723,40 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
             return {}
         return json.loads(self.rfile.read(min(length, 32768)).decode("utf-8"))
 
+    def do_HEAD(self):
+        parsed = urllib.parse.urlparse(self.path)
+        route = parsed.path
+        if route == "/og-card.png" and os.path.exists(OG_CARD_PATH):
+            size = os.path.getsize(OG_CARD_PATH)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.send_header("Content-Length", str(size))
+            self.end_headers()
+            return
+        if route in ("/", "/index.html"):
+            size = os.path.getsize(UI_HTML_PATH)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(size))
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         route = parsed.path
+
+        if route == "/og-card.png" and os.path.exists(OG_CARD_PATH):
+            img = open(OG_CARD_PATH, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.send_header("Content-Length", str(len(img)))
+            self.end_headers()
+            self.wfile.write(img)
+            return
 
         if route in ("/", "/index.html"):
             check_and_record_wakeup()

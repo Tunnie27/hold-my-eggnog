@@ -4,8 +4,10 @@ import shutil
 
 DST = "/opt/eggnog_gateway"
 os.makedirs(DST, exist_ok=True)
-for fname in ("server.py", "ui.html", "runtime_config.json"):
+for fname in ("server.py", "ui.html", "runtime_config.json", "og-card.png"):
     src = f"/tmp/{fname}"
+    if not os.path.exists(src):
+        continue
     dst = os.path.join(DST, fname)
     shutil.copy2(src, dst)
     os.remove(src)
