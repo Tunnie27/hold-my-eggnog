@@ -3,6 +3,8 @@
 
 👉 **Live Public Demo:** **https://eggnog-gateway-cakop.sprites.app** *(Zero external CDNs, zero login required, 60-second 1-click Speedrun bar at top)*
 
+![HOLD MY EGGNOG Live Speedrun](assets/demo.gif)
+
 ---
 
 ## 🏁 60-Second Judge Speedrun (Matches the Top Bar in the Live UI)
