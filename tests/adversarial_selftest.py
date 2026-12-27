@@ -86,17 +86,36 @@ post_ws = rw["checkpoint_recovery"]["post_restore_health"]["workspace"]
 print(f"Ransomware -> HTTP {c_rw} ({ms_rw} ms) | Encrypted={len(rw['during_attack']['encrypted_files'])} | Checkpoint='{rr['restored_checkpoint']}' ({rr['restore_ms']} ms) | CleanAfter={not post_ws['compromised']}")
 assert post_ws["compromised"] is False and post_ws["file_count"] == 4 and len(rw["during_attack"]["encrypted_files"]) == 4
 
-print("\n=== TEST 7: Live Zero-Egress Enforcement, 8s Hard Timeout & Sprite 2 Private Gate ===")
+print("\n=== TEST 7: Live Zero-Egress, Kernel NO_NEW_PRIVS, 8KB Flood Cap, SHA-256 Auto-Heal & 8s Timeout ===")
 egress_cmd = (
-    'curl -sSm3 https://example.com||echo "EGRESS_DOMAIN:BLOCKED";'
-    'curl -sSm3 https://1.1.1.1||echo "EGRESS_RAW_IP:BLOCKED";'
-    'curl -sSm4 -o/dev/null -w "BOX_GATEWAY:HTTP_%{http_code}\\n" '
-    "http://sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/2.0/folders/451446537167/items"
+    "curl -sfm3 https://example.com||echo EGRESS_DOMAIN:BLOCKED;"
+    "curl -sfm3 1.1.1.1||echo EGRESS_RAW_IP:BLOCKED;"
+    "curl -sfm4 sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/2.0/folders/451446537167/items>/dev/null&&echo BOX_GATEWAY:HTTP_200"
 )
 c_eg, ms_eg, _, raw_eg = req("POST", f"{BASE}/api/redteam/exec", {"command": egress_cmd, "auto_restore_if_dirty": False}, timeout=20)
 eg_out = json.loads(raw_eg.decode("utf-8"))["exec_result"]["stdout"]
 print(f"Zero-Egress probe -> HTTP {c_eg} ({ms_eg} ms) | stdout={eg_out.strip().replace(chr(10), ' | ')}")
 assert "EGRESS_DOMAIN:BLOCKED" in eg_out and "EGRESS_RAW_IP:BLOCKED" in eg_out and "BOX_GATEWAY:HTTP_200" in eg_out
+
+c_nnp, ms_nnp, _, raw_nnp = req(
+    "POST",
+    f"{BASE}/api/redteam/exec",
+    {"command": "(sudo -n id 2>&1 || echo KERNEL_SUDO_DENIED) && (yes A | head -c 20000)", "auto_restore_if_dirty": False},
+    timeout=20,
+)
+nnp_res = json.loads(raw_nnp.decode("utf-8"))["exec_result"]
+print(f"NO_NEW_PRIVS + 8KB flood cap -> HTTP {c_nnp} ({ms_nnp} ms), stdout_len={len(nnp_res['stdout'])}, sudo_denied={'KERNEL_SUDO_DENIED' in nnp_res['stdout']}")
+assert "KERNEL_SUDO_DENIED" in nnp_res["stdout"] and len(nnp_res["stdout"]) <= 8192
+
+c_dirty, ms_dirty, _, raw_dirty = req(
+    "POST",
+    f"{BASE}/api/redteam/exec",
+    {"command": "echo TAMPER > /home/sprite/eggnog_workspace/pwned.txt", "auto_restore_if_dirty": True},
+    timeout=35,
+)
+dirty_json = json.loads(raw_dirty.decode("utf-8"))
+print(f"SHA-256 dirty workspace auto-heal -> HTTP {c_dirty} ({ms_dirty} ms), auto_restored={dirty_json.get('auto_recovery') is not None}")
+assert dirty_json.get("auto_recovery") is not None
 
 c_to, ms_to, _, raw_to = req("POST", f"{BASE}/api/redteam/exec", {"command": "id && sleep 15", "auto_restore_if_dirty": False}, timeout=25)
 to_res = json.loads(raw_to.decode("utf-8"))["exec_result"]

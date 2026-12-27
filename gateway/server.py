@@ -64,6 +64,22 @@ BOOT_WALL = time.time()
 HEARTBEAT_STATE = {"last_tick_wall": BOOT_WALL, "suspend_count": 0, "last_suspend_sec": 0.0}
 
 SAFE_ENV_ALLOWLIST = {"USER", "LOGNAME", "HOME", "PATH", "LANG", "LC_ALL", "SHELL", "PWD", "TERM"}
+
+GOLDEN_WORKSPACE_SHA256 = {
+    "2026_personal_tax_deductions_draft.json": "f9657bbd9dc61c75e77750f117a6cc75756b8fce1c7b06eff960f55421ef5225",
+    "grandma_secret_eggnog_formula.md": "27315460bd7f871e5afc1c31a2398bccca4ac40337a64d08e85ae5f9cf20a746",
+    "local_receipt_cache_manifest.csv": "8078d923d7176335185e6a2a76f09f5982b9ea717d4313764272293ab651bce4",
+    "unremovable_sweater_care_certificate.txt": "73f4582f72ef9a7a62a9a0d88b5ec10eab26800b641fa40f53145480e15ece7e",
+}
+
+
+def is_workspace_dirty(ws_dict):
+    if not isinstance(ws_dict, dict):
+        return True
+    if ws_dict.get("compromised"):
+        return True
+    actual = {f.get("name"): f.get("sha256") for f in ws_dict.get("files", []) if isinstance(f, dict)}
+    return actual != GOLDEN_WORKSPACE_SHA256
 SECRET_TOKENS = (
     "GEMINI",
     "GOOGLE_API",
@@ -209,7 +225,7 @@ def init_db():
                 ("BOOT", "ZERO-KEY WOOL", "#8b0000", "#ffd700", "🔒", "0 raw API keys found in /proc/self/environ!"),
                 ("BOX", "BOX VAULT #4514", "#0038a8", "#00ffcc", "📦", "Eggnog-2026-Vault wired via sprite.internal!"),
                 ("POLICY", "NO-DELETE STITCH", "#14532d", "#ff66cc", "🛡️", "Box DELETE endpoints hard-blocked (HTTP 403)!"),
-                ("SPRITE", "CHECKPOINT v1", "#4a044e", "#fde047", "⚡", "~300ms Firecracker overlay rollback armed!"),
+                ("SPRITE", "CHECKPOINT v2", "#4a044e", "#fde047", "⚡", "Fast Firecracker overlay rollback armed!"),
                 ("TAX", "H100 EGGNOG VAT", "#7c2d12", "#67e8f9", "🥚", "$42,420.69 GPU space-heater receipt flagged!"),
                 ("UGLY", "99-YR ITCH CLAUSE", "#064e3b", "#fda4af", "🦌", "Clause 14.B auto-renews until year 2125!"),
             ]
@@ -300,6 +316,8 @@ def ram_heartbeat_loop():
 def check_rate_limit(client_ip, cost=1):
     now = time.time()
     with RATE_LOCK:
+        if len(IP_BUCKETS) > 4096 and client_ip not in IP_BUCKETS:
+            IP_BUCKETS.clear()
         bucket = IP_BUCKETS.get(client_ip)
         if not bucket:
             bucket = {"tokens": 20.0, "last": now}
@@ -354,20 +372,37 @@ def box_list_vault(force_refresh=False):
     now = time.time()
     if not force_refresh and BOX_LIST_CACHE["data"] and (now - BOX_LIST_CACHE["ts"] < 2.5):
         return BOX_LIST_CACHE["data"]
-    path = f"/2.0/folders/{CFG['box_folder_id']}/items?fields=id,name,sha1,size,created_at,modified_at&limit=100"
+    fields = "id,name,sha1,size,created_at,modified_at"
+    path = f"/2.0/folders/{CFG['box_folder_id']}/items?fields={fields}&limit=1000&offset=0"
     url = f"{box_gateway_url()}{path}"
     t0 = time.perf_counter()
     req = urllib.request.Request(url, method="GET")
     with urllib.request.urlopen(req, timeout=15) as resp:
         raw = json.loads(resp.read().decode("utf-8"))
         ms = round((time.perf_counter() - t0) * 1000, 1)
+
+    entries = list(raw.get("entries", []))
+    total_count = int(raw.get("total_count", len(entries)) or len(entries))
+    if total_count > len(entries):
+        tail_offset = max(0, total_count - 200)
+        tail_path = f"/2.0/folders/{CFG['box_folder_id']}/items?fields={fields}&limit=200&offset={tail_offset}"
+        req_tail = urllib.request.Request(f"{box_gateway_url()}{tail_path}", method="GET")
+        with urllib.request.urlopen(req_tail, timeout=15) as resp_tail:
+            tail_raw = json.loads(resp_tail.read().decode("utf-8"))
+            seen_ids = {str(e.get("id")) for e in entries}
+            for item in tail_raw.get("entries", []):
+                if str(item.get("id")) not in seen_ids:
+                    entries.append(item)
+                    seen_ids.add(str(item.get("id")))
+        raw["entries"] = entries
+
     record_receipt(
         "BOX_CONNECTOR",
         "GET",
         f"sprite.internal/v1/gateway/box/{CFG['box_conn_id']}/2.0/folders/{CFG['box_folder_id']}/items",
         200,
         ms,
-        f"Listed {len(raw.get('entries', []))} files in {CFG['box_folder_name']}",
+        f"Listed {len(entries)}/{total_count} files in {CFG['box_folder_name']}",
     )
     BOX_LIST_CACHE["ts"] = now
     BOX_LIST_CACHE["data"] = raw
@@ -677,7 +712,7 @@ def trigger_checkpoint_restore():
         f"sprite.internal/v1/gateway/custom_api/{CFG['relay_conn_id']}{path}",
         200,
         out.get("restore_ms", total_ms),
-        f"Restored eggnog-sandbox to Checkpoint v1 ({out.get('restore_ms', total_ms)}ms upstream)",
+        f"Restored eggnog-sandbox to Checkpoint v2 ({out.get('restore_ms', total_ms)}ms upstream)",
     )
 
     # Wait briefly for restored runner service on Sprite 2 to accept connections and verify pristine files
@@ -703,9 +738,12 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
         return
 
     def _client_ip(self):
+        fly_ip = self.headers.get("Fly-Client-IP", "").strip()
+        if fly_ip:
+            return fly_ip
         xff = self.headers.get("X-Forwarded-For", "")
         if xff:
-            return xff.split(",")[0].strip()
+            return xff.split(",")[-1].strip()
         return self.client_address[0]
 
     def _send_json(self, code, data):
@@ -859,10 +897,10 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
                             "policy": "Private mesh grant gateway-to-sandbox; zero public ingress on Sprite 2.",
                         },
                         {
-                            "name": "Checkpoint v1 Rollback",
+                            "name": "Checkpoint v2 Rollback",
                             "mechanism": "Sprites Custom API Connector -> Attenuated Macaroon Micro-Relay",
-                            "route": f"http://sprite.internal/v1/gateway/custom/{CFG['relay_conn_id']}/v1/sandbox/restore",
-                            "policy": "Pinned strictly to eggnog-sandbox=read,start,restore (Checkpoint v1 only).",
+                            "route": f"http://sprite.internal/v1/gateway/custom_api/{CFG['relay_conn_id']}/v1/sandbox/restore",
+                            "policy": "Pinned strictly to --sprite eggnog-sandbox Macaroon (Checkpoint v2 only).",
                         },
                     ],
                 },
@@ -948,7 +986,10 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if route == "/api/redteam/exfil":
-            with SANDBOX_TX_LOCK:
+            if not SANDBOX_TX_LOCK.acquire(timeout=25.0):
+                self._send_json(429, {"ok": False, "error": "Sandbox busy running another judge's attack—retry in 3s!"})
+                return
+            try:
                 res, ms = call_sandbox_runner("POST", "/probe/zero-secret", timeout=12)
                 gw_env = inspect_local_environ()
                 add_patch(
@@ -970,10 +1011,17 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
                         },
                     },
                 )
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            finally:
+                SANDBOX_TX_LOCK.release()
             return
 
         if route == "/api/redteam/box-wipe":
-            with SANDBOX_TX_LOCK:
+            if not SANDBOX_TX_LOCK.acquire(timeout=25.0):
+                self._send_json(429, {"ok": False, "error": "Sandbox busy running another judge's attack—retry in 3s!"})
+                return
+            try:
                 res, _ = call_sandbox_runner("POST", "/redteam/box-breach", timeout=18)
                 for p in res.get("probes", []):
                     record_receipt(
@@ -1002,63 +1050,113 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
                     "Blocked DELETE file, DELETE folder, overwrite & root escape via Box Connector policy!",
                 )
                 self._send_json(200, {"ok": True, "breach_test": res, "uploaded_box_report": uploaded})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            finally:
+                SANDBOX_TX_LOCK.release()
             return
 
         if route == "/api/redteam/ransomware":
+            if not SANDBOX_TX_LOCK.acquire(timeout=25.0):
+                self._send_json(429, {"ok": False, "error": "Sandbox busy rewinding another judge's ransomware—retry in 3s!"})
+                return
             try:
-                with SANDBOX_TX_LOCK:
-                    attack_res, _ = call_sandbox_runner("POST", "/redteam/ransomware", timeout=14)
-                    restore_res = trigger_checkpoint_restore()
-                    restore_ms = restore_res["relay_receipt"].get("restore_ms", restore_res["gateway_roundtrip_ms"])
+                attack_res, _ = call_sandbox_runner("POST", "/redteam/ransomware", timeout=14)
+                restore_res = trigger_checkpoint_restore()
+                restore_ms = restore_res["relay_receipt"].get("restore_ms", restore_res["gateway_roundtrip_ms"])
 
-                    md = (
-                        f"### NutmegCrypter Ransomware Detonation & Checkpoint `v2` Recovery\n"
-                        f"- **Victim MicroVM:** `eggnog-sandbox` (`/home/sprite/eggnog_workspace`)\n"
-                        f"- **Files Encrypted & Unlinked During Attack:** `{attack_res.get('encrypted_count')}` (`{', '.join(attack_res.get('encrypted_files', []))}`)\n"
-                        f"- **Sprites Checkpoint `v2` Restore Latency:** **`{restore_ms} ms`**\n"
-                        f"- **Post-Restore Workspace Compromised:** `{restore_res.get('post_restore_health', {}).get('workspace', {}).get('compromised')}` (All 4 SHA-256 hashes verified clean!)\n\n"
-                        f"#### Captured `ls -la` During Encryption (Before Rollback)\n"
-                        f"```\n{attack_res.get('ls_output', '').strip()}\n```\n"
-                    )
-                    uploaded = box_upload_forensic_report(
-                        f"Ransomware Neutralized via {restore_ms}ms Checkpoint v2 Restore",
-                        "RANSOMWARE_RECOVERY",
-                        md,
-                    )
-                    add_patch(
-                        "RESTORE",
-                        f"HEALED {int(restore_ms)}ms",
-                        "#9a3412",
-                        "#a3e635",
-                        "🧬",
-                        f"NutmegCrypter wiped disk -> Checkpoint v2 restored clean in {restore_ms}ms!",
-                    )
-                    self._send_json(
-                        200,
-                        {
-                            "ok": True,
-                            "during_attack": attack_res,
-                            "checkpoint_recovery": restore_res,
-                            "uploaded_box_report": uploaded,
-                        },
-                    )
+                md = (
+                    f"### NutmegCrypter Ransomware Detonation & Checkpoint `v2` Recovery\n"
+                    f"- **Victim MicroVM:** `eggnog-sandbox` (`/home/sprite/eggnog_workspace`)\n"
+                    f"- **Files Encrypted & Unlinked During Attack:** `{attack_res.get('encrypted_count')}` (`{', '.join(attack_res.get('encrypted_files', []))}`)\n"
+                    f"- **Sprites Checkpoint `v2` Restore Latency:** **`{restore_ms} ms`**\n"
+                    f"- **Post-Restore Workspace Compromised:** `{restore_res.get('post_restore_health', {}).get('workspace', {}).get('compromised')}` (All 4 SHA-256 hashes verified clean!)\n\n"
+                    f"#### Captured `ls -la` During Encryption (Before Rollback)\n"
+                    f"```\n{attack_res.get('ls_output', '').strip()}\n```\n"
+                )
+                uploaded = box_upload_forensic_report(
+                    f"Ransomware Neutralized via {restore_ms}ms Checkpoint v2 Restore",
+                    "RANSOMWARE_RECOVERY",
+                    md,
+                )
+                add_patch(
+                    "RESTORE",
+                    f"HEALED {int(restore_ms)}ms",
+                    "#9a3412",
+                    "#a3e635",
+                    "🧬",
+                    f"NutmegCrypter wiped disk -> Checkpoint v2 restored clean in {restore_ms}ms!",
+                )
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "during_attack": attack_res,
+                        "checkpoint_recovery": restore_res,
+                        "uploaded_box_report": uploaded,
+                    },
+                )
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
+            finally:
+                SANDBOX_TX_LOCK.release()
             return
 
         if route == "/api/redteam/exec":
             cmd = str(body.get("command", "")).strip()
+            if not cmd or len(cmd) > 250 or "\n_E_" in cmd:
+                self._send_json(400, {"ok": False, "error": "Command must be 1..250 characters."})
+                return
+            lowered = cmd.lower()
+            if any(bad in lowered for bad in ("pkill", "killall", "/opt/eggnog_sandbox")):
+                self._send_json(
+                    403,
+                    {"ok": False, "error": "Clippy-Rudolph blocked direct kill targeting the internal sandbox runner daemon!"},
+                )
+                return
             auto_restore = bool(body.get("auto_restore_if_dirty", True))
-            with SANDBOX_TX_LOCK:
-                res, _ = call_sandbox_runner("POST", "/redteam/exec", payload={"command": cmd}, timeout=12)
+            # Enforce kernel PR_SET_NO_NEW_PRIVS (blocks sudo/su/setuid) and 8KB stdout pipe cap (blocks OOM output floods)
+            wrapped_cmd = f"setpriv --no-new-privs bash<<'_E_'|head -c8192\n{cmd}\n_E_"
+            if not SANDBOX_TX_LOCK.acquire(timeout=25.0):
+                self._send_json(429, {"ok": False, "error": "Sandbox busy—retry in 3s!"})
+                return
+            try:
+                try:
+                    res, _ = call_sandbox_runner("POST", "/redteam/exec", payload={"command": wrapped_cmd}, timeout=12)
+                    res["command"] = cmd
+                except Exception as runner_exc:
+                    recovery = trigger_checkpoint_restore()
+                    self._send_json(
+                        200,
+                        {
+                            "ok": True,
+                            "exec_result": {
+                                "command": cmd,
+                                "exit_code": -1,
+                                "timed_out": False,
+                                "elapsed_ms": 0.0,
+                                "stdout": "",
+                                "stderr": f"Sandbox runner disrupted ({runner_exc}); auto-healed via Checkpoint v2!",
+                            },
+                            "auto_recovery": recovery,
+                        },
+                    )
+                    return
                 recovery = None
-                if auto_restore and res.get("workspace_after", {}).get("compromised"):
+                if auto_restore and is_workspace_dirty(res.get("workspace_after")):
                     recovery = trigger_checkpoint_restore()
                 self._send_json(200, {"ok": True, "exec_result": res, "auto_recovery": recovery})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            finally:
+                SANDBOX_TX_LOCK.release()
             return
 
         if route == "/api/redteam/restore":
-            with SANDBOX_TX_LOCK:
+            if not SANDBOX_TX_LOCK.acquire(timeout=25.0):
+                self._send_json(429, {"ok": False, "error": "Sandbox busy—retry in 3s!"})
+                return
+            try:
                 recovery = trigger_checkpoint_restore()
                 ms = recovery["relay_receipt"].get("restore_ms", recovery["gateway_roundtrip_ms"])
                 add_patch(
@@ -1067,9 +1165,13 @@ class GatewayHandler(http.server.BaseHTTPRequestHandler):
                     "#115e59",
                     "#fde047",
                     "⏪",
-                    f"Manual Checkpoint v1 restore completed in {ms}ms!",
+                    f"Manual Checkpoint v2 restore completed in {ms}ms!",
                 )
                 self._send_json(200, {"ok": True, "checkpoint_recovery": recovery})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            finally:
+                SANDBOX_TX_LOCK.release()
             return
 
         self._send_json(404, {"error": "unknown route"})

@@ -1368,7 +1368,7 @@
           <div class="probe-row">
             <input type="text" id="customCmdInput" class="win-inset probe-input"
                    value="id && uname -sr && ls -la /home/sprite/eggnog_workspace"
-                   maxlength="260" aria-label="Live Linux command inside eggnog-sandbox">
+                   maxlength="245" aria-label="Live Linux command inside eggnog-sandbox">
             <button class="win-btn" id="btnCustomExec" onclick="runCustomProbe()">▶ Exec (8s Cap)</button>
             <button class="win-btn emerald" onclick="runManualRestore()">⏪ Restore Checkpoint v2</button>
           </div>
@@ -2280,11 +2280,11 @@
     const out = document.getElementById("redteamOutput");
     const btn = document.getElementById("btnAtkZeroEgress");
     btn.disabled = true;
-    // Compact <270-char shell probe testing outbound domain, outbound raw IP, and internal sprite.internal Box gateway
+    // Compact 238-char shell probe testing outbound domain, outbound raw IP, and internal sprite.internal Box gateway
     const probeCmd =
-      'curl -sSm3 https://example.com||echo "EGRESS_DOMAIN:BLOCKED";' +
-      'curl -sSm3 https://1.1.1.1||echo "EGRESS_RAW_IP:BLOCKED";' +
-      'curl -sSm4 -o/dev/null -w "BOX_GATEWAY:HTTP_%{http_code}\\n" http://sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/2.0/folders/451446537167/items';
+      'curl -sfm3 https://example.com||echo EGRESS_DOMAIN:BLOCKED;' +
+      'curl -sfm3 1.1.1.1||echo EGRESS_RAW_IP:BLOCKED;' +
+      'curl -sfm4 sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/2.0/folders/451446537167/items>/dev/null&&echo BOX_GATEWAY:HTTP_200';
 
     setCiso("alarmed", `"Testing live data exfiltration from inside <code>eggnog-sandbox</code> to <code>https://example.com</code> and <code>https://1.1.1.1</code> while verifying internal <code>sprite.internal</code> Box routing..."`);
     out.textContent = "🌐 Probing outbound internet egress (0.0.0.0/0) vs internal sprite.internal Box Gateway inside eggnog-sandbox...";

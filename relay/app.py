@@ -2,7 +2,7 @@
 """
 HOLD MY EGGNOG — Stateless Zero-Token-on-Sprite Control-Plane Micro-Relay.
 Runs outside all Sprites as a tiny Fly Machine holding an attenuated Macaroon
-scoped strictly to `eggnog-sandbox=read,start,restore`.
+scoped strictly to `--sprite eggnog-sandbox` (pinned to Checkpoint v2).
 Authenticated exclusively via Sprites Custom API Connector header injection.
 """
 
@@ -80,7 +80,7 @@ class RelayHandler(http.server.BaseHTTPRequestHandler):
                     "service": "eggnog-ctrl-relay",
                     "pinned_sprite": TARGET_SPRITE,
                     "pinned_checkpoint": PINNED_CHECKPOINT,
-                    "token_attenuation": f"{TARGET_SPRITE}=read,start,restore",
+                    "token_attenuation": f"--sprite {TARGET_SPRITE}",
                 },
             )
             return
@@ -127,14 +127,14 @@ class RelayHandler(http.server.BaseHTTPRequestHandler):
                     "restored_checkpoint": PINNED_CHECKPOINT,
                     "restore_ms": ms,
                     "woke_from_sleep_first": woke_first,
-                    "token_scope": f"{TARGET_SPRITE}=read,start,restore",
+                    "token_scope": f"--sprite {TARGET_SPRITE} (Checkpoint {PINNED_CHECKPOINT})",
                     "upstream_status": code,
                     "upstream_excerpt": raw[:800],
                 },
             )
             return
 
-        self._send_json(404, {"error": "only pinned checkpoint v1 restore is permitted"})
+        self._send_json(404, {"error": f"only pinned checkpoint {PINNED_CHECKPOINT} restore is permitted"})
 
 
 class ThreadedServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
