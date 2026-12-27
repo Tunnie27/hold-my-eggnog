@@ -1,0 +1,15 @@
+{
+  "box_conn_id": "_1iQuZlJQZnDis2_9kzFGQ",
+  "gemini_conn_id": "-2SwNniYyyqBM_iFJUQeeA",
+  "relay_conn_id": "2wPy-JI1TChShSnxu-jA8g",
+  "box_folder_id": "451446537167",
+  "box_folder_name": "Eggnog-2026-Vault",
+  "sandbox_runner_url": "http://runner--eggnog-sandbox.sprite.internal",
+  "primary_gemini_model": "gemini-3.5-flash-lite",
+  "secondary_gemini_model": "gemini-3.1-flash-lite",
+  "seed_files": {
+    "2681092297785": "2026-12-24_Receipt_NorthPole_H100_Eggnog_Warmer.txt",
+    "2681084039948": "2026-12-25_Contract_Unremovable_Holiday_Sweater_Lease.txt",
+    "2681086410530": "2026-12-26_Ledger_Holiday_Receipts_Summary.csv"
+  }
+}

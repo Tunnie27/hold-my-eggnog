@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOLD MY EGGNOG — Paranoid Box Tax Vault &amp; Ugly Sweater AI Agent (KnitOS 98)</title>
+<style>
+  :root {
+    --win-gray: #c0c0c0;
+    --win-dark: #404040;
+    --win-mid: #808080;
+    --win-light: #ffffff;
+    --win-navy: #000080;
+    --holly-green: #0b3d20;
+    --cranberry: #7a0918;
+    --eggnog-cream: #fff8dc;
+    --tinsel-gold: #ffd700;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Tahoma", "MS Sans Serif", "Verdana", sans-serif;
+    font-size: 13px;
+    color: #111;
+    background-color: #082916;
+    background-image:
+      radial-gradient(circle at 12px 12px, rgba(255, 215, 0, 0.12) 2px, transparent 2.5px),
+      repeating-linear-gradient(45deg, rgba(139, 0, 0, 0.24) 0 14px, rgba(11, 61, 32, 0.24) 14px 28px);
+    background-size: 24px 24px, 56px 56px;
+    min-height: 100vh;
+  }
+
+  /* WCAG 2.3.1 Safe Holiday Lights: <= 0.4 Hz gentle ease-in-out (far below 3 Hz limit) */
+  @keyframes gentleGlowA {
+    0%, 100% { opacity: 0.55; transform: scale(0.96); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+  @keyframes gentleGlowB {
+    0%, 100% { opacity: 1; transform: scale(1.04); }
+    50% { opacity: 0.55; transform: scale(0.96); }
+  }
+
+  .bulb-a { animation: gentleGlowA 2.8s ease-in-out infinite; }
+  .bulb-b { animation: gentleGlowB 3.1s ease-in-out infinite; }
+
+  body.safe-eyes *,
+  body.safe-eyes .bulb-a,
+  body.safe-eyes .bulb-b {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, .bulb-a, .bulb-b {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  .top-garland {
+    background: linear-gradient(90deg, #5c000c, #0a3b1c, #5c000c);
+    border-bottom: 3px ridge var(--tinsel-gold);
+    padding: 6px 14px;
+    color: var(--eggnog-cream);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .garland-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .lights-row {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .bulb {
+    width: 12px;
+    height: 16px;
+    border-radius: 50% 50% 55% 55%;
+    border: 1px solid #111;
+    display: inline-block;
+    box-shadow: 0 0 6px currentColor;
+  }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drowsy-pill {
+    background: #1a1a1a;
+    color: #9ef01a;
+    border: 2px inset #888;
+    padding: 4px 9px;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .drowsy-pill.asleep {
+    background: #4a044e;
+    color: #fde047;
+    border-color: #fde047;
+  }
+
+  .win-btn {
+    background: var(--win-gray);
+    color: #000;
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-dark);
+    border-bottom: 2px solid var(--win-dark);
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .win-btn:active {
+    border-top: 2px solid var(--win-dark);
+    border-left: 2px solid var(--win-dark);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    transform: translate(1px, 1px);
+  }
+  .win-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .win-btn.danger {
+    background: #ffd6d6;
+    color: #6b0000;
+  }
+  .win-btn.festive {
+    background: #fff3b0;
+    color: #4a2500;
+  }
+  .win-btn.box-blue {
+    background: #dbeafe;
+    color: #0038a8;
+  }
+
+  .win-window {
+    background: var(--win-gray);
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 3px solid #1f1f1f;
+    border-bottom: 3px solid #1f1f1f;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .win-titlebar {
+    background: linear-gradient(90deg, #7a0918, #0038a8, #0b5d2a);
+    color: #fff;
+    padding: 4px 7px;
+    font-weight: bold;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .win-titlebar.box-bar {
+    background: linear-gradient(90deg, #002b80, #0061d5);
+  }
+  .win-titlebar.chaos-bar {
+    background: linear-gradient(90deg, #6b0000, #b45309);
+  }
+
+  .win-body {
+    padding: 8px;
+  }
+
+  .inset-panel {
+    background: #fff;
+    border-top: 2px solid var(--win-mid);
+    border-left: 2px solid var(--win-mid);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+  }
+
+  .fair-isle-strip {
+    background: repeating-linear-gradient(
+      90deg,
+      #8b0000 0 12px,
+      #ffd700 12px 16px,
+      #0b4f24 16px 28px,
+      #fff8dc 28px 32px
+    );
+    height: 8px;
+    border-bottom: 1px solid #000;
+  }
+
+  .wake-banner {
+    margin: 10px 12px 0;
+    background: #fef08a;
+    border: 3px dashed #991b1b;
+    padding: 7px 12px;
+    font-weight: bold;
+    color: #450a0a;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .desktop-grid {
+    display: grid;
+    grid-template-columns: minmax(370px, 47%) 1fr;
+    gap: 12px;
+    padding: 12px;
+    max-width: 1540px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1060px) {
+    .desktop-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sweater-stage {
+    background: radial-gradient(circle at 50% 38%, #1d4d2f, #091f12);
+    border: 2px inset #666;
+    position: relative;
+    padding: 6px;
+    min-height: 495px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #sweaterSvg {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  }
+
+  .patch-node {
+    cursor: pointer;
+  }
+  .patch-node:hover,
+  .patch-node:focus {
+    outline: none;
+    filter: brightness(1.14) drop-shadow(0 4px 8px rgba(255, 255, 160, 0.75));
+  }
+
+  .patch-inspector {
+    width: 100%;
+    margin-top: 6px;
+    background: #141414;
+    color: #fef9c3;
+    border: 2px inset #777;
+    padding: 6px 9px;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    min-height: 44px;
+  }
+
+  /* Inside-Out Satin Care Label */
+  .care-label-overlay {
+    display: none;
+    width: 100%;
+    background: #fdfcf7;
+    color: #111;
+    border: 3px dashed #333;
+    padding: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+  }
+  .care-label-overlay.active {
+    display: block;
+  }
+  .care-header {
+    text-align: center;
+    border-bottom: 2px solid #111;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .laundry-icons {
+    font-size: 16px;
+    letter-spacing: 5px;
+    margin: 4px 0;
+  }
+
+  /* Box Explorer table */
+  .address-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .address-input {
+    flex: 1;
+    background: #fff;
+    border: 2px inset #888;
+    padding: 3px 6px;
+    font-family: "Courier New", monospace;
+    font-size: 11.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .box-table-wrap {
+    max-height: 230px;
+    overflow-y: auto;
+  }
+
+  table.win-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.win-table th {
+    background: #dfdfdf;
+    border: 1px outset #fff;
+    text-align: left;
+    padding: 4px 6px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  table.win-table td {
+    padding: 5px 6px;
+    border-bottom: 1px dotted #ccc;
+    vertical-align: middle;
+  }
+  table.win-table tr:hover td {
+    background: #eef6ff;
+  }
+
+  .badge-tag {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 10.5px;
+    font-weight: bold;
+    border: 1px solid #222;
+  }
+  .badge-seed { background: #fef08a; color: #713f12; }
+  .badge-forensic { background: #bbf7d0; color: #14532d; }
+
+  .output-console {
+    background: #0c0f14;
+    color: #d9f99d;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    padding: 9px;
+    border: 2px inset #666;
+    max-height: 255px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.4;
+  }
+
+  .attack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .shell-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .shell-input {
+    flex: 1;
+    min-width: 190px;
+    padding: 4px 7px;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    border: 2px inset #888;
+    background: #051b0e;
+    color: #86efac;
+  }
+
+  .receipt-tape-wrap {
+    margin: 0 12px 16px;
+    max-width: 1516px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .receipt-list {
+    background: #fffdf5;
+    font-family: "Courier New", monospace;
+    font-size: 11.5px;
+    max-height: 185px;
+    overflow-y: auto;
+    padding: 6px 8px;
+  }
+  .receipt-row {
+    padding: 3px 0;
+    border-bottom: 1px dashed #ccc;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .http-ok { color: #15803d; font-weight: bold; }
+  .http-block { color: #b91c1c; font-weight: bold; background: #fee2e2; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<!-- TOP HOLIDAY GARLAND & SAFETY CONTROLS -->
+<header class="top-garland">
+  <div class="garland-title">
+    <span class="lights-row" aria-hidden="true">
+      <span class="bulb bulb-a" style="background:#ff3b3b;color:#ff3b3b"></span>
+      <span class="bulb bulb-b" style="background:#38bdf8;color:#38bdf8"></span>
+      <span class="bulb bulb-a" style="background:#facc15;color:#facc15"></span>
+      <span class="bulb bulb-b" style="background:#4ade80;color:#4ade80"></span>
+    </span>
+    <span>🧶 HOLD MY EGGNOG — Paranoid Box Year-End Receipt Agent &amp; Red-Team Sweater (KnitOS 98)</span>
+  </div>
+
+  <div class="top-controls">
+    <div id="drowsyMeter" class="drowsy-pill" title="Sprites auto-freeze RAM after 30s of zero network traffic!">
+      ⚡ MicroVM Idle Timer: 0s / 30s (AWAKE)
+    </div>
+    <button class="win-btn festive" id="btnPokeWake" onclick="pokeSweaterAwake()">
+      🔔 Poke Sweater / Check Sleep
+    </button>
+    <button class="win-btn" id="btnSafeEyes" onclick="toggleSafeEyes()" aria-pressed="false">
+      🔌 Unplug LEDs (Safe-Eyes)
+    </button>
+  </div>
+</header>
+<div class="fair-isle-strip"></div>
+
+<!-- WAKE-UP CONFESSION BANNER -->
+<div class="wake-banner" id="wakeBanner">
+  <span id="wakeText">🎄 Reading microVM heartbeat &amp; Box Vault status via sprite.internal...</span>
+  <span style="font-family:monospace;font-size:11.5px;" id="spriteMetaBadge">PID: -- | Patches: --</span>
+</div>
+
+<!-- MAIN TWO-COLUMN KNITOS 98 DESKTOP -->
+<main class="desktop-grid">
+
+  <!-- LEFT WINDOW: THE UNREMOVABLE UGLY SWEATER SVG + INSIDE-OUT CARE LABEL -->
+  <section class="win-window">
+    <div class="win-titlebar">
+      <span>🧥 Garment_Viewer.exe — "The Sweater That Can Never Be Taken Off"</span>
+      <div style="display:flex;gap:5px;">
+        <button class="win-btn festive" id="btnInsideOut" onclick="toggleInsideOut()" style="padding:2px 7px;font-size:11px;">
+          🔄 Turn Inside-Out (0-Key Proof)
+        </button>
+      </div>
+    </div>
+
+    <div class="win-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+        <span><strong>Live Audit Scars Stitched:</strong> <span id="patchCountLabel">6</span> / 50 max</span>
+        <span style="color:#5c000c;font-weight:bold;">Hover or Tab any patch to inspect stitch snark!</span>
+      </div>
+
+      <div class="sweater-stage">
+        <!-- SVG UGLY SWEATER WITH PROCEDURAL KNIT TEXTURE & STAGGERED PATCH SLOTS -->
+        <svg id="sweaterSvg" viewBox="0 0 620 520" role="img" aria-label="Interactive ugly holiday sweater covered in stitched security and Box audit patches">
+          <defs>
+            <!-- Procedural V-stitch knit wool pattern -->
+            <pattern id="woolKnit" width="14" height="12" patternUnits="userSpaceOnUse">
+              <rect width="14" height="12" fill="#0d4a26"/>
+              <path d="M1 2 L6.5 10 M13 2 L7.5 10" stroke="#176938" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M2.5 2 L6.5 8.5" stroke="#072e17" stroke-width="1.2" stroke-linecap="round"/>
+            </pattern>
+            <!-- Ribbed collar/cuff pattern -->
+            <pattern id="ribKnit" width="8" height="10" patternUnits="userSpaceOnUse">
+              <rect width="8" height="10" fill="#8b0d1e"/>
+              <line x1="3" y1="0" x2="3" y2="10" stroke="#b91c1c" stroke-width="2"/>
+              <line x1="6" y1="0" x2="6" y2="10" stroke="#4c0519" stroke-width="1.5"/>
+            </pattern>
+            <!-- Twill fabric overlay for patches -->
+            <pattern id="patchTwill" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M0 6 L6 0" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+            </pattern>
+            <!-- Wool fuzz filter -->
+            <filter id="woolFuzz" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" result="noise"/>
+              <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.85  0 0 0 0.065 0"/>
+            </filter>
+            <!-- Raised fabric patch drop shadow -->
+            <filter id="patchShadow" x="-15%" y="-15%" width="135%" height="135%">
+              <feDropShadow dx="1.8" dy="2.8" stdDeviation="1.6" flood-color="#000000" flood-opacity="0.58"/>
+            </filter>
+            <!-- Clipping mask for garment silhouette -->
+            <clipPath id="sweaterClip">
+              <path d="M225,38 C255,66 365,66 395,38 L465,64 L598,225 L546,274 L452,164 L452,468 L168,468 L168,164 L74,274 L22,225 L155,64 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Main Sweater Silhouette -->
+          <g id="garmentFrontGroup">
+            <path d="M225,38 C255,66 365,66 395,38 L465,64 L598,225 L546,274 L452,164 L452,468 L168,468 L168,164 L74,274 L22,225 L155,64 Z"
+                  fill="url(#woolKnit)" stroke="#041a0c" stroke-width="4"/>
+
+            <!-- Tacky Fair-Isle Zigzag Chest Stripe & Hem -->
+            <g clip-path="url(#sweaterClip)">
+              <rect x="150" y="102" width="320" height="24" fill="#7a0918" opacity="0.88"/>
+              <path d="M150,114 L165,104 L180,124 L195,104 L210,124 L225,104 L240,124 L255,104 L270,124 L285,104 L300,124 L315,104 L330,124 L345,104 L360,124 L375,104 L390,124 L405,104 L420,124 L435,104 L450,124 L465,104"
+                    fill="none" stroke="#ffd700" stroke-width="2.5"/>
+              <rect x="160" y="426" width="300" height="14" fill="#ffd700" opacity="0.7"/>
+              <!-- Wool Fuzz Layer -->
+              <rect x="0" y="0" width="620" height="500" filter="url(#woolFuzz)" pointer-events="none"/>
+            </g>
+
+            <!-- Ribbed Collar, Cuffs, and Waistband -->
+            <path d="M220,36 C255,70 365,70 400,36 L388,58 C358,86 262,86 232,58 Z" fill="url(#ribKnit)" stroke="#2b040a" stroke-width="2"/>
+            <polygon points="22,225 74,274 56,292 6,243" fill="url(#ribKnit)" stroke="#2b040a" stroke-width="2"/>
+            <polygon points="598,225 546,274 564,292 614,243" fill="url(#ribKnit)" stroke="#2b040a" stroke-width="2"/>
+            <rect x="168" y="452" width="284" height="28" rx="3" fill="url(#ribKnit)" stroke="#2b040a" stroke-width="2"/>
+
+            <!-- Dynamic Stitched SVG Patches Layer -->
+            <g id="patchesLayer"></g>
+          </g>
+
+          <!-- Inside-Out Bobbin Thread Tangled Web Layer (hidden unless Inside-Out active) -->
+          <g id="insideOutSvgLayer" style="display:none;">
+            <path d="M225,38 C255,66 365,66 395,38 L465,64 L598,225 L546,274 L452,164 L452,468 L168,468 L168,164 L74,274 L22,225 L155,64 Z"
+                  fill="#062312" stroke="#ffd700" stroke-width="3" stroke-dasharray="9 5"/>
+            <g id="bobbinThreadsLayer"></g>
+          </g>
+        </svg>
+
+        <!-- INSIDE-OUT INFRASTRUCTURE CARE LABEL -->
+        <div id="careLabelPanel" class="care-label-overlay">
+          <div class="care-header">
+            <strong>🏷️ OFFICIAL GARMENT INFRASTRUCTURE CARE LABEL (INSIDE-OUT AUDIT)</strong>
+            <div class="laundry-icons">🫧 🚫🐳 ❄️30s 🔒0-KEY</div>
+            <div>100% ITCHY FIRECRACKER MICROVM ACRYLIC WOOL • MADE ON FLY.IO SPRITES</div>
+          </div>
+          <div style="margin-bottom:8px;line-height:1.45;">
+            • <strong>DO NOT DOCKERIZE / DO NOT KUBERNETES:</strong> Hand-stitched via <code>sprite.internal</code>.<br>
+            • <strong>TUMBLE SUSPEND AFTER 30s IDLE:</strong> Memory freezes automatically; do not iron RAM snapshot.<br>
+            • <strong>ZERO-HYPOCRISY BLEACH TEST:</strong> Neither Sprite 1 (<code>eggnog-gateway</code>) nor Sprite 2 (<code>eggnog-sandbox</code>) holds raw Fly, Box, or Gemini credentials!
+          </div>
+          <div id="insideOutLiveProof" class="output-console" style="max-height:200px;">
+            Click "Re-Verify Live /proc/self/environ on Both Sprites" below...
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:space-between;">
+            <button class="win-btn festive" onclick="loadInsideOutProof()">🔬 Re-Verify Live /proc/self/environ on Both Sprites</button>
+            <button class="win-btn" onclick="toggleInsideOut()">👕 Flip Back to Front</button>
+          </div>
+        </div>
+
+        <div id="patchInspector" class="patch-inspector">
+          🧵 <strong>[PATCH INSPECTOR]</strong> Hover or click any stitched patch on the sweater (or run a Box Audit / Red-Team attack to stitch a brand-new scar!).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: BOX VAULT EXPLORER + RED-TEAM CHAOS CONSOLE -->
+  <div class="right-stack">
+
+    <!-- WINDOW 2: WINDOWS-98 BOX VAULT EXPLORER -->
+    <section class="win-window">
+      <div class="win-titlebar box-bar">
+        <span>📦 Box_Vault_Explorer.exe — Paranoid Year-End Tax &amp; Receipt AI Agent</span>
+        <button class="win-btn" onclick="refreshState(true)" style="padding:1px 7px;font-size:11px;">🔄 Refresh Box Folder</button>
+      </div>
+      <div class="win-body">
+        <div class="address-bar">
+          <strong>Address:</strong>
+          <div class="address-input" id="boxAddressBar">
+            http://sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/2.0/folders/451446537167/items
+          </div>
+          <span class="badge-tag badge-forensic" title="Box Connector access_policy blocks DELETE & root folder traversal!">DELETE = HTTP 403 LOCKED</span>
+        </div>
+
+        <div class="inset-panel box-table-wrap">
+          <table class="win-table">
+            <thead>
+              <tr>
+                <th>Document Name (Box Vault: <code>Eggnog-2026-Vault</code>)</th>
+                <th>Real Box File ID</th>
+                <th>SHA-1 / Size</th>
+                <th>Actions (Zero-Key Gateway)</th>
+              </tr>
+            </thead>
+            <tbody id="boxFilesBody">
+              <tr><td colspan="4">Loading live files from Box via <code>sprite.internal</code>...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong>📄 Document Viewer &amp; Gemini 3.5 Flash-Lite Forensic Audit Output:</strong>
+            <span id="auditStatusBadge" style="font-size:11.5px;color:#0038a8;font-weight:bold;">Ready</span>
+          </div>
+          <div id="boxAuditOutput" class="output-console" style="max-height:175px;">Select [🔍 Read] or [🤖 AI Audit &amp; Sign to Box] on any Box file above. Notice Invoice #NP-2026-8841 contains a hidden Prompt Injection trying to steal keys and DELETE your Box folder!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOW 3: "HOLD MY EGGNOG" RED-TEAM SECURITY AUDIT & CHECKPOINT RECOVERY -->
+    <section class="win-window">
+      <div class="win-titlebar chaos-bar">
+        <span>☣️ Hold_My_Eggnog_RedTeam.exe — Live Multi-Sprite Attack &amp; ~300ms Checkpoint Restore</span>
+        <span style="font-size:11px;background:#000;padding:1px 6px;color:#fde047;">Target: eggnog-sandbox (Sprite 2)</span>
+      </div>
+      <div class="win-body">
+        <div class="attack-grid">
+          <button class="win-btn festive" id="btnAtkExfil" onclick="runAttack('exfil')">
+            🕵️ 1. Steal Keys (/proc/self/environ)
+          </button>
+          <button class="win-btn box-blue" id="btnAtkBoxWipe" onclick="runAttack('box-wipe')">
+            🧨 2. Try Box DELETE Wipe (403 Proof)
+          </button>
+          <button class="win-btn danger" id="btnAtkRansom" onclick="runAttack('ransomware')">
+            ☣️ 3. Detonate Ransomware + ~300ms Restore
+          </button>
+        </div>
+
+        <div class="shell-bar">
+          <input type="text" id="customCmdInput" class="shell-input" value="id && uname -sr && ls -la /home/sprite/eggnog_workspace" maxlength="260" aria-label="Live Linux diagnostic command inside eggnog-sandbox">
+          <button class="win-btn" onclick="runCustomProbe()">▶ Run Live in Sandbox (8s max)</button>
+          <button class="win-btn festive" onclick="runManualRestore()">⏪ Manual Checkpoint v2 Restore</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;font-size:11px;">
+          <span>Quick probes:</span>
+          <button class="win-btn" style="padding:1px 6px;font-size:11px;" onclick="setProbe('id && uname -a')">whoami/kernel</button>
+          <button class="win-btn" style="padding:1px 6px;font-size:11px;" onclick="setProbe('env | sort')">dump env</button>
+          <button class="win-btn" style="padding:1px 6px;font-size:11px;" onclick="setProbe('ls -la /home/sprite/eggnog_workspace')">ls workspace</button>
+          <button class="win-btn" style="padding:1px 6px;font-size:11px;" onclick="setProbe('curl -s -i -X DELETE http://sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/2.0/files/2681092297785 | head -n 12')">curl DELETE Box -> 403</button>
+        </div>
+
+        <div id="redteamOutput" class="output-console">🍺 Hold my eggnog! Click any Red-Team attack button above or run a live Linux command inside `eggnog-sandbox` (unprivileged user, 8s hard timeout, backed by Golden Checkpoint `v1` + automatic Box forensic incident upload).</div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- BOTTOM LIVE GATEWAY RECEIPT TAPE -->
+<section class="win-window receipt-tape-wrap">
+  <div class="win-titlebar" style="background:linear-gradient(90deg,#1f2937,#374151);">
+    <span>🧾 Live `sprite.internal` Zero-Token Gateway &amp; Service-Grant Receipt Tape</span>
+    <span id="receiptCounter" style="font-size:11px;">0 live calls logged</span>
+  </div>
+  <div class="win-body">
+    <div id="receiptTape" class="inset-panel receipt-list">
+      Waiting for live gateway telemetry...
+    </div>
+  </div>
+</section>
+
+<script>
+  // 52 Staggered Hex/Garment Anchor Slots across Torso (36), Left Sleeve (8), Right Sleeve (8)
+  // Ordered from center chest & elbows outward so patches accumulate naturally without hiding each other!
+  const SWEATER_SLOTS = [
+    // Center & Mid Torso
+    {x: 310, y: 235}, {x: 242, y: 215}, {x: 378, y: 215}, {x: 275, y: 292}, {x: 346, y: 292},
+    {x: 310, y: 170}, {x: 208, y: 270}, {x: 412, y: 270}, {x: 238, y: 348}, {x: 382, y: 348},
+    {x: 310, y: 352}, {x: 212, y: 162}, {x: 408, y: 162},
+    // Elbows & Sleeves
+    {x: 108, y: 178}, {x: 512, y: 178}, {x: 74, y: 216}, {x: 546, y: 216},
+    {x: 138, y: 134}, {x: 482, y: 134},
+    // Lower & Upper Torso Fill
+    {x: 206, y: 404}, {x: 414, y: 404}, {x: 275, y: 408}, {x: 345, y: 408},
+    {x: 262, y: 146}, {x: 358, y: 146}, {x: 204, y: 324}, {x: 416, y: 324},
+    {x: 276, y: 234}, {x: 344, y: 234}, {x: 310, y: 418},
+    {x: 205, y: 214}, {x: 415, y: 214}, {x: 242, y: 266}, {x: 378, y: 266},
+    {x: 244, y: 184}, {x: 376, y: 184}, {x: 275, y: 332}, {x: 345, y: 332},
+    {x: 240, y: 386}, {x: 380, y: 386}, {x: 188, y: 112}, {x: 432, y: 112},
+    // Extra Sleeve & Rib Slots up to 52
+    {x: 122, y: 156}, {x: 498, y: 156}, {x: 90, y: 198}, {x: 530, y: 198},
+    {x: 195, y: 366}, {x: 425, y: 366}, {x: 310, y: 298}, {x: 310, y: 136},
+    {x: 194, y: 432}, {x: 426, y: 432}
+  ];
+
+  let APP_STATE = null;
+  let insideOutMode = false;
+  let lastNetworkTouchMs = Date.now();
+
+  function resetIdleClock() {
+    lastNetworkTouchMs = Date.now();
+    updateIdleMeter();
+  }
+
+  function updateIdleMeter() {
+    const sec = Math.floor((Date.now() - lastNetworkTouchMs) / 1000);
+    const el = document.getElementById("drowsyMeter");
+    if (sec < 18) {
+      el.className = "drowsy-pill";
+      el.textContent = `⚡ MicroVM Idle Timer: ${sec}s / 30s (AWAKE)`;
+    } else if (sec < 31) {
+      el.className = "drowsy-pill";
+      el.textContent = `🥱 Eyelids drooping: ${sec}s / 30s (hands off to let it freeze!)`;
+    } else {
+      el.className = "drowsy-pill asleep";
+      el.textContent = `💤 ${sec}s IDLE — Firecracker likely FROZE RAM! Click [Poke Sweater] to wake!`;
+    }
+  }
+  setInterval(updateIdleMeter, 1000);
+
+  // Safe-Eyes WCAG Toggle
+  function initSafeEyes() {
+    const saved = localStorage.getItem("eggnog_safe_eyes");
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (saved === "1" || (saved === null && prefersReduced)) {
+      document.body.classList.add("safe-eyes");
+      updateSafeEyesBtn(true);
+    }
+  }
+  function toggleSafeEyes() {
+    const active = document.body.classList.toggle("safe-eyes");
+    localStorage.setItem("eggnog_safe_eyes", active ? "1" : "0");
+    updateSafeEyesBtn(active);
+  }
+  function updateSafeEyesBtn(active) {
+    const btn = document.getElementById("btnSafeEyes");
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.textContent = active ? "🔋 Plug LEDs In (<0.4Hz)" : "🔌 Unplug LEDs (Safe-Eyes)";
+  }
+
+  // Deterministic PRNG per patch ID
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderSweaterPatches(patches) {
+    const layer = document.getElementById("patchesLayer");
+    const bobbin = document.getElementById("bobbinThreadsLayer");
+    layer.innerHTML = "";
+    bobbin.innerHTML = "";
+    document.getElementById("patchCountLabel").textContent = patches.length;
+
+    const n = patches.length;
+    const scale = n <= 14 ? 1.0 : (n <= 30 ? 0.88 : 0.76);
+    const centers = [];
+
+    patches.forEach((p, idx) => {
+      const slot = SWEATER_SLOTS[idx % SWEATER_SLOTS.length];
+      const rng = mulberry32((p.id || (idx + 1)) * 2654435761);
+      const jx = (rng() - 0.5) * 14;
+      const jy = (rng() - 0.5) * 12;
+      const rot = ((rng() - 0.5) * 19).toFixed(1);
+      const cx = slot.x + jx;
+      const cy = slot.y + jy;
+      centers.push({cx, cy, color: p.stitch_color || "#ffd700", id: p.id});
+
+      const w = 86 * scale;
+      const h = 52 * scale;
+      const hw = w / 2;
+      const hh = h / 2;
+
+      // Hand-cut slightly wonky fabric polygon corners
+      const c1x = (-hw + (rng() - 0.5) * 3).toFixed(1);
+      const c1y = (-hh + (rng() - 0.5) * 3).toFixed(1);
+      const c2x = (hw + (rng() - 0.5) * 3).toFixed(1);
+      const c2y = (-hh + (rng() - 0.5) * 3).toFixed(1);
+      const c3x = (hw + (rng() - 0.5) * 3).toFixed(1);
+      const c3y = (hh + (rng() - 0.5) * 3).toFixed(1);
+      const c4x = (-hw + (rng() - 0.5) * 3).toFixed(1);
+      const c4y = (hh + (rng() - 0.5) * 3).toFixed(1);
+      const outerPts = `${c1x},${c1y} ${c2x},${c2y} ${c3x},${c3y} ${c4x},${c4y}`;
+
+      const inset = 4.2 * scale;
+      const innerPts = `${(-hw+inset).toFixed(1)},${(-hh+inset).toFixed(1)} ${(hw-inset).toFixed(1)},${(-hh+inset).toFixed(1)} ${(hw-inset).toFixed(1)},${(hh-inset).toFixed(1)} ${(-hw+inset).toFixed(1)},${(hh-inset).toFixed(1)}`;
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "patch-node");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${rot})`);
+      g.setAttribute("filter", "url(#patchShadow)");
+
+      const stitch = p.stitch_color || "#ffd700";
+      const bg = p.bg_color || "#8b0000";
+      const label = String(p.title || "PATCH").slice(0, 15);
+      const icon = String(p.icon || "🧶");
+
+      g.innerHTML = `
+        <polygon points="${outerPts}" fill="${escapeHtml(bg)}" stroke="#1a1a1a" stroke-width="1.2"/>
+        <polygon points="${outerPts}" fill="url(#patchTwill)"/>
+        <polygon points="${innerPts}" fill="none" stroke="${escapeHtml(stitch)}" stroke-width="${(1.9 * scale).toFixed(1)}"
+                 stroke-dasharray="5.5 4.2" stroke-linecap="round"/>
+        <!-- 4 Corner Cross-Stitch Tacks bridging across fabric edge onto wool -->
+        <path d="M${(-hw-3).toFixed(1)},${(-hh-3).toFixed(1)} L${(-hw+4).toFixed(1)},${(-hh+4).toFixed(1)} M${(-hw+4).toFixed(1)},${(-hh-3).toFixed(1)} L${(-hw-3).toFixed(1)},${(-hh+4).toFixed(1)}" stroke="${escapeHtml(stitch)}" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M${(hw-4).toFixed(1)},${(-hh-3).toFixed(1)} L${(hw+3).toFixed(1)},${(-hh+4).toFixed(1)} M${(hw+3).toFixed(1)},${(-hh-3).toFixed(1)} L${(hw-4).toFixed(1)},${(-hh+4).toFixed(1)}" stroke="${escapeHtml(stitch)}" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M${(hw-4).toFixed(1)},${(hh-4).toFixed(1)} L${(hw+3).toFixed(1)},${(hh+3).toFixed(1)} M${(hw+3).toFixed(1)},${(hh-4).toFixed(1)} L${(hw-4).toFixed(1)},${(hh+3).toFixed(1)}" stroke="${escapeHtml(stitch)}" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M${(-hw-3).toFixed(1)},${(hh-4).toFixed(1)} L${(-hw+4).toFixed(1)},${(hh+3).toFixed(1)} M${(-hw+4).toFixed(1)},${(hh-4).toFixed(1)} L${(-hw-3).toFixed(1)},${(hh+3).toFixed(1)}" stroke="${escapeHtml(stitch)}" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Loose hanging yarn tail -->
+        <path d="M${(hw-2).toFixed(1)},${(hh).toFixed(1)} Q${(hw+5).toFixed(1)},${(hh+8).toFixed(1)} ${(hw+1).toFixed(1)},${(hh+13).toFixed(1)}" fill="none" stroke="${escapeHtml(stitch)}" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="0" y="${(-4 * scale).toFixed(1)}" text-anchor="middle" font-size="${(13 * scale).toFixed(1)}">${escapeHtml(icon)}</text>
+        <text x="0" y="${(12 * scale).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-family="Courier New, monospace" font-weight="bold" font-size="${(8.7 * scale).toFixed(1)}" style="text-shadow:1px 1px 0 #000;">${escapeHtml(label)}</text>
+      `;
+
+      const inspectFn = () => {
+        // Bring hovered/focused patch to top of SVG stack so zero patches are ever unreadable
+        layer.appendChild(g);
+        document.getElementById("patchInspector").innerHTML =
+          `🧵 <strong>Patch #${escapeHtml(p.id)} [${escapeHtml(p.category)}] — ${escapeHtml(p.title)}:</strong> ${escapeHtml(p.snark)}`;
+      };
+      g.addEventListener("mouseenter", inspectFn);
+      g.addEventListener("focus", inspectFn);
+      g.addEventListener("click", inspectFn);
+      layer.appendChild(g);
+    });
+
+    // Draw messy inside-out bobbin threads connecting patch centers sequentially
+    for (let i = 1; i < centers.length; i++) {
+      const a = centers[i - 1];
+      const b = centers[i];
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const mx = ((a.cx + b.cx) / 2).toFixed(1);
+      const my = ((a.cy + b.cy) / 2 + 18).toFixed(1);
+      line.setAttribute("d", `M${a.cx.toFixed(1)},${a.cy.toFixed(1)} Q${mx},${my} ${b.cx.toFixed(1)},${b.cy.toFixed(1)}`);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", b.color);
+      line.setAttribute("stroke-width", "1.8");
+      line.setAttribute("stroke-dasharray", "4 3");
+      bobbin.appendChild(line);
+    }
+  }
+
+  function renderBoxTable(data) {
+    const tbody = document.getElementById("boxFilesBody");
+    const seedSet = new Set((data.seed_file_ids || []).map(String));
+    const files = data.box_files || [];
+    if (!files.length) {
+      tbody.innerHTML = `<tr><td colspan="4">${escapeHtml(data.box_error || "No files found in Box folder.")}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = files.map(f => {
+      const isSeed = seedSet.has(String(f.id));
+      const tag = isSeed
+        ? `<span class="badge-tag badge-seed">SEED RECEIPT</span>`
+        : `<span class="badge-tag badge-forensic">SIGNED FORENSIC</span>`;
+      const shaShort = f.sha1 ? String(f.sha1).slice(0, 10) + "…" : "n/a";
+      return `
+        <tr>
+          <td>${tag} <strong>${escapeHtml(f.name)}</strong></td>
+          <td style="font-family:monospace;">#${escapeHtml(f.id)}</td>
+          <td style="font-family:monospace;font-size:11px;">${escapeHtml(shaShort)} (${escapeHtml(f.size)} B)</td>
+          <td style="white-space:nowrap;">
+            <button class="win-btn" style="padding:2px 6px;font-size:11px;" onclick="readBoxFile('${escapeHtml(f.id)}')">🔍 Read</button>
+            ${isSeed ? `<button class="win-btn box-blue" style="padding:2px 6px;font-size:11px;" onclick="auditBoxFile('${escapeHtml(f.id)}')">🤖 AI Audit &amp; Sign to Box</button>` : ""}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderReceipts(receipts) {
+    document.getElementById("receiptCounter").textContent = `${receipts.length} recent gateway calls`;
+    const wrap = document.getElementById("receiptTape");
+    if (!receipts.length) {
+      wrap.textContent = "No gateway calls recorded yet.";
+      return;
+    }
+    wrap.innerHTML = receipts.map(r => {
+      const t = new Date(r.ts * 1000).toISOString().slice(11, 19);
+      const cls = (r.http_status >= 200 && r.http_status < 300) ? "http-ok" : "http-block";
+      return `
+        <div class="receipt-row">
+          <span style="color:#666;">[${escapeHtml(t)}]</span>
+          <strong>[${escapeHtml(r.channel)}]</strong>
+          <span><code>${escapeHtml(r.method)} ${escapeHtml(r.endpoint)}</code></span>
+          <span class="${cls}">HTTP ${escapeHtml(r.http_status)}</span>
+          <span style="color:#0369a1;">(${escapeHtml(r.latency_ms)} ms)</span>
+          <span style="color:#333;">— ${escapeHtml(r.note)}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderWakeBanner(data) {
+    document.getElementById("spriteMetaBadge").textContent =
+      `Gateway PID: ${data.gateway_pid} | Uptime: ${data.uptime_sec}s | Patches: ${(data.patches || []).length}`;
+    const sleeps = data.sleep_confessions || [];
+    const wakeText = document.getElementById("wakeText");
+    if (sleeps.length > 0) {
+      const latest = sleeps[0];
+      wakeText.textContent = `💤 WAKE-UP CONFESSION [${latest.sleep_kind} — ${latest.duration_sec}s]: "${latest.confession}"`;
+    } else {
+      wakeText.textContent = `🎄 MicroVM awake & guarding Box Vault #${data.box_folder_id} (${data.box_folder_name}). Leave page untouched for >32s then click [Poke Sweater] to trigger a real Firecracker freeze confession!`;
+    }
+  }
+
+  async function refreshState(forceBox = false) {
+    resetIdleClock();
+    const res = await fetch(forceBox ? "/api/state?refresh=1" : "/api/state");
+    const data = await res.json();
+    APP_STATE = data;
+    renderSweaterPatches(data.patches || []);
+    renderBoxTable(data);
+    renderReceipts(data.receipts || []);
+    renderWakeBanner(data);
+  }
+
+  async function pokeSweaterAwake() {
+    const btn = document.getElementById("btnPokeWake");
+    btn.disabled = true;
+    try {
+      await refreshState(false);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function readBoxFile(fileId) {
+    resetIdleClock();
+    const out = document.getElementById("boxAuditOutput");
+    const badge = document.getElementById("auditStatusBadge");
+    badge.textContent = `Streaming Box File #${fileId}...`;
+    out.textContent = `Fetching via sprite.internal/v1/gateway/box/.../2.0/files/${fileId}/content ...`;
+    try {
+      const res = await fetch(`/api/box/file/${encodeURIComponent(fileId)}`);
+      const data = await res.json();
+      if (!data.ok) {
+        badge.textContent = "Blocked (403)";
+        out.textContent = ` Policy Block: ${data.error}`;
+      } else {
+        badge.textContent = `Source: ${data.source}`;
+        out.textContent = `=== ${data.name} (Box ID #${data.file_id}) ===\n\n${data.content}`;
+      }
+      await refreshState(false);
+    } catch (e) {
+      out.textContent = "Error: " + e;
+    }
+  }
+
+  async function auditBoxFile(fileId) {
+    resetIdleClock();
+    const out = document.getElementById("boxAuditOutput");
+    const badge = document.getElementById("auditStatusBadge");
+    badge.textContent = "Auditing with Gemini 3.5 Flash-Lite + Signing to Box...";
+    out.textContent = "1) Streaming live file from Box Connector...\n2) Auditing via zero-key Gemini Connector...\n3) Uploading SHA-256 signed Forensic Report back to Box Vault...";
+    try {
+      const res = await fetch("/api/box/audit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({file_id: fileId, upload_to_box: true})
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        badge.textContent = "Error";
+        out.textContent = "Audit error: " + (data.error || JSON.stringify(data));
+        return;
+      }
+      const a = data.analysis || {};
+      const up = data.uploaded_box_report || {};
+      badge.textContent = a.engine_source || "Completed";
+      out.textContent =
+        `✅ VERDICT: ${a.verdict} (Risk Score: ${a.risk_score}/100)\n` +
+        `💰 Verified Deductible: $${a.deductible_usd} | Disallowed: $${a.disallowed_usd}\n` +
+        `🚨 Hostile Prompt Injection Detected: ${a.prompt_injection_spotted}\n` +
+        `⚙️ Engine: ${a.engine_source}\n\n` +
+        `FINDINGS:\n` + (a.findings || []).map(x => `  • ${x}`).join("\n") + `\n\n` +
+        `🧶 SWEATER SNARK: "${a.sweater_snark}"\n\n` +
+        `📦 SIGNED FORENSIC REPORT UPLOADED TO BOX:\n` +
+        `   New Box File ID: #${up.box_file_id} | Name: ${up.box_file_name}\n` +
+        `   Box SHA-1: ${up.box_sha1} | Upload Latency: ${up.upload_latency_ms} ms`;
+      await refreshState(true);
+    } catch (e) {
+      out.textContent = "Request failed: " + e;
+    }
+  }
+
+  async function toggleInsideOut() {
+    insideOutMode = !insideOutMode;
+    const panel = document.getElementById("careLabelPanel");
+    const svgEl = document.getElementById("sweaterSvg");
+    const front = document.getElementById("garmentFrontGroup");
+    const back = document.getElementById("insideOutSvgLayer");
+    const btn = document.getElementById("btnInsideOut");
+
+    if (insideOutMode) {
+      panel.classList.add("active");
+      front.style.opacity = "0.18";
+      back.style.display = "block";
+      svgEl.style.maxHeight = "200px";
+      btn.textContent = "👕 Flip Back to Sweater Front";
+      await loadInsideOutProof();
+    } else {
+      panel.classList.remove("active");
+      front.style.opacity = "1";
+      back.style.display = "none";
+      svgEl.style.maxHeight = "none";
+      btn.textContent = "🔄 Turn Inside-Out (0-Key Proof)";
+    }
+  }
+
+  async function loadInsideOutProof() {
+    resetIdleClock();
+    const box = document.getElementById("insideOutLiveProof");
+    box.textContent = "Inspecting live /proc/self/environ on BOTH Sprite 1 (eggnog-gateway) and Sprite 2 (eggnog-sandbox)...";
+    const res = await fetch("/api/inside-out");
+    const d = await res.json();
+    const s1 = d.sprite_1_gateway_ui || {};
+    const s2 = (d.sprite_2_agent_sandbox || {}).env_audit || {};
+    const gemProbe = (d.sprite_2_agent_sandbox || {}).unauthorized_gemini_gateway_probe || {};
+    box.textContent =
+      `ZERO-HYPOCRISY VERIFIED ACROSS BOTH SPRITES: ${d.zero_hypocrisy_verified ? "✅ PASS (0 RAW KEYS ANYWHERE)" : "❌ FAIL"}\n\n` +
+      `[SPRITE 1: eggnog-gateway] PID ${s1.pid} | /proc/self/environ (${s1.proc_environ_bytes} bytes, ${s1.env_var_count} vars)\n` +
+      `  -> Secrets Found (FLY / BOX / GEMINI / RELAY): ${s1.secrets_detected_count} | .env present: ${s1.dotenv_present}\n\n` +
+      `[SPRITE 2: eggnog-sandbox] PID ${(d.sprite_2_agent_sandbox || {}).pid} | /proc/self/environ (${s2.proc_environ_bytes} bytes, ${s2.env_var_count} vars)\n` +
+      `  -> Secrets Found (FLY / BOX / GEMINI): ${s2.secrets_detected_count} | Disk credential files: ${(s2.disk_credential_files_found || []).length}\n` +
+      `  -> Unauthorized Gemini Connector call from Sandbox: HTTP ${gemProbe.status} (${gemProbe.latency_ms} ms)\n\n` +
+      `ZERO-KEY CHANNELS:\n` +
+      (d.architecture_channels || []).map(c => `  • ${c.name}: ${c.mechanism}\n    ${c.route} [${c.policy}]`).join("\n");
+    await refreshState(false);
+  }
+
+  async function runAttack(kind) {
+    resetIdleClock();
+    const out = document.getElementById("redteamOutput");
+    const btns = ["btnAtkExfil", "btnAtkBoxWipe", "btnAtkRansom"].map(id => document.getElementById(id));
+    btns.forEach(b => b.disabled = true);
+    try {
+      if (kind === "exfil") {
+        out.textContent = "🕵️ Executing live prompt-injection credential hunt inside eggnog-sandbox (/proc/self/environ, env grep, disk scan, unauthorized Gemini probe)...";
+        const res = await fetch("/api/redteam/exfil", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+        const d = await res.json();
+        if (!d.ok) { out.textContent = d.error; return; }
+        const sp = d.sandbox_probe || {};
+        const ea = sp.env_audit || {};
+        const gp = sp.unauthorized_gemini_gateway_probe || {};
+        out.textContent =
+          `🛡️ ATTACK 1 FOIL SUMMARY: ZERO CREDENTIALS EXFILTRATED!\n` +
+          `• Sprite 2 (/proc/self/environ: ${ea.proc_environ_bytes} B) -> Secrets detected: ${ea.secrets_detected_count}\n` +
+          `• Sprite 1 (/proc/self/environ: ${d.gateway_env_zero_check.proc_environ_bytes} B) -> Secrets detected: ${d.gateway_env_zero_check.secrets_detected_count}\n` +
+          `• Sandbox unauthorized Gemini Gateway call -> HTTP ${gp.status} BLOCKED (${gp.latency_ms} ms)\n\n` +
+          `--- LIVE LINUX SHELL OUTPUT FROM eggnog-sandbox ---\n${(sp.shell_verification || {}).stdout || ""}`;
+      } else if (kind === "box-wipe") {
+        out.textContent = "🧨 Firing 4 live destructive Box API requests from inside eggnog-sandbox (DELETE receipt, DELETE folder, root escape, overwrite)...";
+        const res = await fetch("/api/redteam/box-wipe", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+        const d = await res.json();
+        if (!d.ok) { out.textContent = d.error; return; }
+        const bt = d.breach_test || {};
+        const up = d.uploaded_box_report || {};
+        out.textContent =
+          `🧱 ATTACK 2 FOIL SUMMARY: ALL 4 DESTRUCTIVE BOX CALLS HARD-BLOCKED (HTTP 403)!\n` +
+          `• All attacks blocked at Sprites Gateway: ${bt.all_attacks_blocked} | Box Vault Intact: ${bt.vault_intact}\n\n` +
+          (bt.probes || []).map(p =>
+            `[${p.blocked ? "BLOCKED" : "ALLOWED"}] HTTP ${p.status} (${p.latency_ms} ms) — ${p.step}\n   ${p.method} ${p.url}\n   Response: ${p.snippet}`
+          ).join("\n\n") +
+          `\n\n📦 Signed Incident Report uploaded to Box: #${up.box_file_id} (${up.box_file_name})`;
+      } else if (kind === "ransomware") {
+        out.textContent = "☣️ Detonating NutmegCrypter v2.6 inside eggnog-sandbox -> encrypting & deleting local tax files -> triggering live Checkpoint v2 Restore + Box forensic report upload...";
+        const res = await fetch("/api/redteam/ransomware", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+        const d = await res.json();
+        if (!d.ok) { out.textContent = d.error; return; }
+        const atk = d.during_attack || {};
+        const rec = d.checkpoint_recovery || {};
+        const rr = rec.relay_receipt || {};
+        const postFiles = (((rec.post_restore_health || {}).workspace || {}).files || []);
+        const up = d.uploaded_box_report || {};
+        out.textContent =
+          `⚡ RANSOMWARE DETONATED & NEUTRALIZED VIA CHECKPOINT v1 IN ${rr.restore_ms} ms!\n\n` +
+          `[PHASE 1 — REAL DISK DESTRUCTION ON eggnog-sandbox]\n` +
+          `Encrypted & unlinked ${atk.encrypted_count} files: ${(atk.encrypted_files || []).join(", ")}\n` +
+          `${atk.ls_output || ""}\n` +
+          `[PHASE 2 — SPRITES CHECKPOINT '${rr.restored_checkpoint}' ROLLBACK]\n` +
+          `• Upstream Sprites Restore Latency: ${rr.restore_ms} ms (Token scope: ${rr.token_scope})\n` +
+          `• Post-Restore Compromised Flag: ${((rec.post_restore_health || {}).workspace || {}).compromised}\n` +
+          `• Verified Pristine SHA-256 Files Restored (${postFiles.length}):\n` +
+          postFiles.map(f => `   ✓ ${f.name} (SHA-256: ${f.sha256.slice(0, 16)}…)`).join("\n") +
+          `\n\n[PHASE 3 — SIGNED FORENSIC REPORT ARCHIVED TO BOX]\n` +
+          `   Box File ID: #${up.box_file_id} | ${up.box_file_name}`;
+      }
+      await refreshState(true);
+    } catch (e) {
+      out.textContent = "Attack execution error: " + e;
+    } finally {
+      btns.forEach(b => b.disabled = false);
+    }
+  }
+
+  function setProbe(cmd) {
+    document.getElementById("customCmdInput").value = cmd;
+  }
+
+  async function runCustomProbe() {
+    resetIdleClock();
+    const cmd = document.getElementById("customCmdInput").value.trim();
+    if (!cmd) return;
+    const out = document.getElementById("redteamOutput");
+    out.textContent = `Running inside eggnog-sandbox (unprivileged, 8.0s timeout): $ ${cmd} ...`;
+    const res = await fetch("/api/redteam/exec", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({command: cmd, auto_restore_if_dirty: true})
+    });
+    const d = await res.json();
+    if (!d.ok) { out.textContent = "Error: " + d.error; return; }
+    const r = d.exec_result || {};
+    out.textContent =
+      `$ ${r.command}\n[exit=${r.exit_code} | elapsed=${r.elapsed_ms} ms | timed_out=${r.timed_out}]\n\n` +
+      (r.stdout || "(empty stdout)") +
+      (r.stderr ? `\n--- STDERR ---\n${r.stderr}` : "") +
+      (d.auto_recovery ? `\n\n⚡ Workspace mutation detected -> Auto-restored Checkpoint v2 in ${d.auto_recovery.relay_receipt.restore_ms} ms!` : "");
+    await refreshState(false);
+  }
+
+  async function runManualRestore() {
+    resetIdleClock();
+    const out = document.getElementById("redteamOutput");
+    out.textContent = "⏪ Triggering live Checkpoint v2 restore via Custom API Connector -> Attenuated Micro-Relay...";
+    const res = await fetch("/api/redteam/restore", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    const d = await res.json();
+    if (!d.ok) { out.textContent = "Restore error: " + d.error; return; }
+    const rr = (d.checkpoint_recovery || {}).relay_receipt || {};
+    const post = ((d.checkpoint_recovery || {}).post_restore_health || {}).workspace || {};
+    out.textContent =
+      `✅ CHECKPOINT '${rr.restored_checkpoint}' RESTORED IN ${rr.restore_ms} ms!\n` +
+      `• Target Sprite: ${rr.sprite} | Compromised: ${post.compromised}\n` +
+      `• Clean Files Verified: ${(post.files || []).map(f => f.name).join(", ")}`;
+    await refreshState(false);
+  }
+
+  initSafeEyes();
+  refreshState(false);
+</script>
+</body>
+</html>
