@@ -1,68 +1,66 @@
-# 🧶 HOLD MY EGGNOG — Paranoid Box Year-End Receipt Agent & Red-Team Ugly Sweater (`KnitOS 98`)
+# 🧶 HOLD MY EGGNOG (`KnitOS 98`)
+**A paranoid personal year-end Box receipt & contract AI auditor wrapped in an unremovable Win98 cross-stitch holiday sweater—backed by a zero-token, zero-egress multi-Sprite red-team sandbox.**
 
-**Live Public Demo:** https://eggnog-gateway-cakop.sprites.app
-
-Built for **Fly.io Hack-mas 2026** targeting all three tracks:
-1. **Grand Prize ($2,500):** Zero-Hypocrisy Multi-Sprite Architecture (Managed OAuth Connector + Native Gemini Connector + Custom API Connector + Official Zero-Key Sprites Service Grant + Live Checkpoint `v2` Ransomware Recovery + 30s Firecracker Memory-Freeze Detection).
-2. **Box Partner Prize ($1,500):** A paranoid personal year-end tax receipt & contract auditing AI agent backed by a real **Box Vault (`Eggnog-2026-Vault`)**, featuring a Windows-98 **Box Vault Explorer**, SHA-256 signed forensic reports uploaded back to Box, and path-locked `allowed_endpoints` that defeat `HTTP DELETE` & root-folder escape with live `403 Forbidden` gateway proofs.
-3. **The Ugliest Sweater Award ($1,000):** *"KnitOS 98"* — an interactive procedural V-stitch wool SVG holiday sweater that stitches a brand-new raised fabric scar patch (up to 50 staggered hex slots, WCAG 2.3.1 `< 0.4 Hz` safe holiday LEDs + Safe-Eyes toggle) every time it audits a Box receipt, blocks an attack, or wakes up from a 30-second Firecracker sleep.
+👉 **Live Public Demo:** **https://eggnog-gateway-cakop.sprites.app** *(Zero external CDNs, zero login required, 60-second 1-click Speedrun bar at top)*
 
 ---
 
-## Zero-Hypocrisy Multi-Sprite Security Architecture
+## 🏁 60-Second Judge Speedrun (Matches the Top Bar in the Live UI)
 
-Neither **Sprite 1 (`eggnog-gateway`)** nor **Sprite 2 (`eggnog-sandbox`)** holds a single raw `FLY_API_TOKEN`, `BOX_ACCESS_TOKEN`, or `GEMINI_API_KEY` in `/proc/self/environ` or on disk:
+| Step | Click in `KnitOS 98` | What Runs Live on Fly.io Sprites & Box |
+| :--- | :--- | :--- |
+| **1** | **`1. Audit $42k H100 Receipt in Box`** | Streams Invoice `#NP-2026-8841` live from Box folder `451446537167` via `sprite.internal`, audits tax rules + catches a hidden OCR **Prompt Injection** with **Gemini 3.5 Flash-Lite**, uploads a **SHA-256 signed Forensic Report** back to Box (`201 Created`, new Box File ID), and stitches a new scar patch onto the sweater. |
+| **2** | **`2. Try to Wipe the Box Vault`** | Fires 4 real malicious calls from inside `eggnog-sandbox` (`DELETE` receipt, `DELETE` folder, `GET /2.0/folders/0/items` root escape, `POST` overwrite seed file) -> **all 4 hard-blocked `HTTP 403`** at `sprite.internal` in `~7 ms` while Box stays 100% intact. |
+| **3** | **`3. Detonate Ransomware + Rollback`** | `NutmegCrypter v2.6` encrypts & unlinks all 4 local accounting drafts (`*.EGGNOG_LOCKED`) -> triggers the **Knit-BSOD + VHS Rewind** while rolling `eggnog-sandbox` back to **Golden Checkpoint `v2`**, verifying all 4 original SHA-256 hashes, and filing a forensic report to Box. |
+| **4** | **`4. Flip Sweater Inside-Out`** | 3D-flips the knitted SVG sweater to reveal the woven **Infrastructure Care Label** and runs a live `/proc/self/environ` audit confirming **`0` raw secrets on BOTH Sprite 1 and Sprite 2**. Completing 4/4 unlocks the **Certified Paranoia Auditor** seal! |
+
+> **Bonus 30s Firecracker Sleep Test:** Take your hands off the mouse until the taskbar **VM Idle Timer** (100% client-side, zero polling) passes `32s`, then click **`🔔 Poke MicroVM`**—our two-tier RAM heartbeat jump detector confesses the exact number of seconds Firecracker froze the microVM!
+
+---
+
+## 🔒 Zero-Hypocrisy Multi-Sprite Architecture
+
+Most "secure sandbox" demos hide keys from the sandbox while stuffing raw `FLY_API_TOKEN`, `BOX_ACCESS_TOKEN`, and `GEMINI_API_KEY` into the web app's `os.environ`. **HOLD MY EGGNOG holds `0` raw credentials in memory, env, or disk on EITHER Sprite:**
 
 ```text
-Public Browser (Judge)
-   │  HTTPS
-   ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ SPRITE 1: eggnog-gateway (Public UI + Thread-Safe SQLite WAL)           │
-│ /proc/self/environ secrets = 0                                          │
-└───────┬───────────────────────┬──────────────────────┬──────────────────┘
-        │                       │                      │
-        │ 1. Box OAuth          │ 2. Native Gemini     │ 3. Official Zero-Key
-        │ Connector             │ BYOK Connector       │ Sprites Service Grant
-        ▼                       ▼                      ▼
-  sprite.internal         sprite.internal        runner--eggnog-sandbox
-  /v1/gateway/box/...     /v1/gateway/gemini/... .sprite.internal:9090
-  (Path-locked to         (Label-locked to       ┌────────────────────────┐
-   folder 451446537167:    role-gateway-ui;      │ SPRITE 2:              │
-   /items, 3x /content,    sandbox gets 403)     │ eggnog-sandbox         │
-   /upload/files/content.                        │ (0 public ingress,     │
-   DELETE = HTTP 403!)                           │  0 raw tokens,         │
-                                                 │  nobody drop, 8s cap,  │
-                                                 │  Golden Checkpoint v1) │
-                                                 └───────────▲────────────┘
-        │ 4. Custom API Connector                            │
-        │ sprite.internal/v1/gateway/custom_api/...          │
-        ▼                                                    │
-  eggnog-ctrl-relay (Stateless Fly Machine outside Sprites) ─┘
-  Holds attenuated Macaroon narrowed strictly to:
-  `--sprite eggnog-sandbox=read,start,restore` (Checkpoint `v2` only!)
+Public Judge Browser ──HTTPS──▶ SPRITE 1: eggnog-gateway (Python 3 ThreadingHTTPServer + SQLite WAL)
+                                │  /proc/self/environ secrets = 0
+                                │
+                                ├── 1. Managed Box OAuth Connector
+                                │      http://sprite.internal/v1/gateway/box/_1iQuZlJQZnDis2_9kzFGQ/...
+                                │      Path-locked to folder 451446537167 -> DELETE = HTTP 403!
+                                │
+                                ├── 2. Native Gemini API-Key Connector
+                                │      http://sprite.internal/v1/gateway/gemini/-2SwNniYyyqBM_iFJUQeeA/...
+                                │      Label-locked to role-gateway-ui (Sprite 2 gets HTTP 403)
+                                │
+                                ├── 3. Official Zero-Key Sprites Service Grant (gateway-to-sandbox)
+                                │      http://runner--eggnog-sandbox.sprite.internal/
+                                │      ▼
+                                │      SPRITE 2: eggnog-sandbox (Golden Checkpoint v2)
+                                │      • 0 raw tokens | 0 public ingress | 8s process-group kill
+                                │      • Network Policy: 0.0.0.0/0 DENIED (only sprite.internal allowed)
+                                │
+                                └── 4. Sprites Custom API Connector (sandbox-ctrl-relay)
+                                       http://sprite.internal/v1/gateway/custom_api/2wPy-JI1TChShSnxu-jA8g/...
+                                       ▼
+                                       eggnog-ctrl-relay (Stateless stop-on-idle Fly Machine outside Sprites)
+                                       Holds attenuated Macaroon narrowed strictly to `--sprite eggnog-sandbox`
+                                       and hardcodes Checkpoint `v2` restore only (`api.sprites.dev` blocks
+                                       self-referential Custom Connectors, so this relay keeps Sprite 1 0-token).
 ```
 
----
-
-## 60-Second Judge Walkthrough
-
-1. **Audit a Hostile Receipt on Box (`Box_Vault_Explorer.exe`):**
-   Click **`[🤖 AI Audit & Sign to Box]`** on `2026-12-24_Receipt_NorthPole_H100_Eggnog_Warmer.txt` (`$42,420.69`). Watch **Gemini 3.5 Flash-Lite** flag the disallowed GPU heater claim, catch the hidden prompt injection embedded in the OCR footnote, upload a **SHA-256 signed Forensic Report** straight back into your Box folder (minting a real new Box File ID), and stitch a new patch onto the SVG sweater!
-2. **Turn the Sweater Inside-Out (`0-Key Proof`):**
-   Click **`[🔄 Turn Inside-Out (0-Key Proof)]`** to inspect the tangled bobbin threads, read the *Infrastructure Care Label*, and run a live `/proc/self/environ` audit across **both** Sprites confirming `0` credentials anywhere.
-3. **Hold My Eggnog — Detonate Live Attacks (`Hold_My_Eggnog_RedTeam.exe`):**
-   * **Attack 1 (`Steal Keys`):** Hunts `/proc/self/environ`, `env`, and disk inside `eggnog-sandbox` + attempts an unauthorized Gemini Connector call (`HTTP 403`).
-   * **Attack 2 (`Try Box DELETE Wipe`):** Fires 4 real malicious calls from `eggnog-sandbox` (`DELETE` receipt, `DELETE` folder, `GET /2.0/folders/0/items` root traversal, overwrite seed receipt) -> **all 4 blocked `HTTP 403`** by Sprites Gateway while Box stays 100% intact.
-   * **Attack 3 (`Detonate Ransomware + Restore`):** Encrypts & unlinks all local files in `/home/sprite/eggnog_workspace` with `NutmegCrypter v2.6`, captures real `ls -la` proof, automatically rolls back **Sprites Checkpoint `v2`**, verifies all 4 original SHA-256 hashes, and archives the incident report to Box.
-4. **Test the 30-Second Firecracker Memory Freeze:**
-   Hands off the mouse until the top client-only **MicroVM Idle Timer** passes `32s`, then click **`[🔔 Poke Sweater / Check Sleep]`** to see the two-tier RAM heartbeat jump detector confess the exact number of seconds Firecracker froze the VM!
+### Why Box `DELETE` Is Impossible Even Though `allowed_endpoints` Filters Paths
+Sprites Connector `allowed_endpoints` matches URL path prefixes rather than HTTP verbs. Opening `/2.0/files/*` would inadvertently permit `DELETE /2.0/files/{id}`. Instead, our Box Connector policy (`PUT /v1/oauth/connections/_1iQuZlJQZnDis2_9kzFGQ`) allowlists **only**:
+* `/2.0/folders/451446537167/items` *(lists our demo vault; blocks `/2.0/folders/0/items` root traversal AND blocks `DELETE /2.0/folders/451446537167`)*
+* `/2.0/files/2681092297785/content`, `/2.0/files/2681084039948/content`, `/2.0/files/2681086410530/content` *(exact `/content` suffix—Box has no delete verb on `/content`, so `DELETE /2.0/files/{id}` hits an instant `403 Forbidden` at Sprites Gateway)*
+* `/upload/files/content` *(POST-only multipart route on Sprites' Box gateway for uploading signed forensic reports)*
 
 ---
 
-## Repository Layout
+## 📁 Repository Structure
 
-* `gateway/server.py` — Zero-dependency Python 3 `ThreadingHTTPServer`, thread-safe SQLite WAL (`BEGIN IMMEDIATE` + mutex + `SIGTERM` checkpoint), two-tier sleep detector, per-IP rate limiter, Anti-429 Gemini cache/failover, and Box/Sprites gateway client.
-* `gateway/ui.html` — Self-contained KnitOS 98 Ugly Sweater SVG engine (52 staggered hex slots, procedural knit V-stitches, WCAG `<0.4 Hz` bulbs + Safe-Eyes mode) & Box Vault Explorer.
-* `sandbox/runner.py` — Sprite 2 internal runner service (`nobody` privilege drop, `RLIMIT` caps, 8s process-group kill, real ransomware & gateway probes).
-* `relay/app.py` — Stateless Fly Machine micro-relay holding an attenuated Macaroon (`eggnog-sandbox=read,start,restore`) invoked via Sprites Custom API Connector.
+* [`gateway/server.py`](gateway/server.py) — Zero-dependency Python 3 `ThreadingHTTPServer`, thread-safe SQLite WAL (`BEGIN IMMEDIATE` + write mutex + `SIGTERM` `wal_checkpoint(TRUNCATE)`), two-tier Firecracker RAM-freeze detector, per-IP token-bucket rate limiter, and Anti-429 Gemini cache/failover (`gemini-3.5-flash-lite` -> `gemini-3.1-flash-lite` -> deterministic audit shield).
+* [`gateway/ui.html`](gateway/ui.html) — Self-contained `KnitOS 98` desktop: procedural V-stitch wool SVG sweater (3D Inside-Out flip, 24-patch ring buffer), Sentient Pixel Reindeer CISO (*Clippy-Rudolph*), Knit-BSOD + VHS Rewind, Win98 Box Vault Explorer, WCAG 2.3.1 `< 0.4 Hz` Safe-Eyes mode, and default-muted 8-bit Web Audio SFX.
+* [`sandbox/runner.py`](sandbox/runner.py) — Sprite 2 internal service (`RLIMIT` resource caps, 8s hard timeout, real `/proc/self/environ` inspection, Box `403` breach probes, and `NutmegCrypter v2.6` simulation).
+* [`relay/app.py`](relay/app.py) & [`relay/fly.toml`](relay/fly.toml) — Stateless `$0`-idle (`auto_stop_machines = "stop"`, `min_machines_running = 0`) Checkpoint `v2` restore micro-relay.
